@@ -1,162 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Bubble Bloom</title>
-	<style>
-		:root { color-scheme: light; font-family: "Trebuchet MS", system-ui, sans-serif; }
-		* { box-sizing: border-box; }
-		body {
-			margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px;
-			color: #17364b; background: radial-gradient(circle at 50% 5%, #fff8da, #bcecf0 70%, #98d7e9);
-		}
-		.game { width: min(760px, 100%); }
-		header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-		h1 { margin: 0; color: #147c91; font-size: clamp(1.5rem, 5vw, 2.25rem); letter-spacing: .03em; }
-		.stats { display: flex; gap: 10px; }
-		.stat { min-width: 88px; padding: 8px 12px; text-align: center; border: 2px solid #fff; border-radius: 14px; background: #ffffffcf; box-shadow: 0 4px 12px #227d8c20; }
-		.stat small { display: block; color: #58808b; font-size: .7rem; font-weight: 800; letter-spacing: .1em; }
-		.stat strong { font-size: 1.25rem; }
-		.board-wrap { position: relative; overflow: hidden; border: 5px solid white; border-radius: 22px; background: #daf6e7; box-shadow: 0 14px 35px #12607430; }
-		canvas { display: block; width: 100%; aspect-ratio: 3 / 2; cursor: crosshair; touch-action: manipulation; }
-		.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 22px; text-align: center; background: #e4fff0c9; }
-		.panel { max-width: 390px; padding: 22px; border: 3px solid white; border-radius: 22px; background: #ffffffed; box-shadow: 0 8px 24px #16586b24; }
-		.panel h2 { margin: 0 0 8px; color: #147c91; font-size: 1.8rem; }
-		.panel p { margin: 0 0 16px; line-height: 1.45; }
-		button { border: 0; border-radius: 999px; padding: 12px 25px; color: white; background: #ed7c69; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #c95d52; }
-		button:hover { filter: brightness(1.06); transform: translateY(-1px); }
-		button:active { transform: translateY(2px); box-shadow: 0 2px 0 #c95d52; }
-		.hint { margin: 10px 4px 0; color: #426d79; text-align: center; font-size: .9rem; }
-		@media (max-width: 480px) { header { align-items: flex-start; flex-direction: column; } .stats { width: 100%; } .stat { flex: 1; } }
-	</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6cc24a">
+  <title>Iggle Pop — The Maze</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-	<main class="game">
-		<header>
-			<h1>Bubble Bloom</h1>
-			<div class="stats" aria-label="Game statistics">
-				<div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
-				<div class="stat"><small>TIME</small><strong><span id="time">45</span>s</strong></div>
-				<div class="stat"><small>BEST</small><strong id="best">0</strong></div>
-			</div>
-		</header>
-		<div class="board-wrap">
-			<canvas id="board" aria-label="Bubble popping game"></canvas>
-			<div class="overlay" id="overlay">
-				<section class="panel">
-					<h2 id="messageTitle">Ready to bloom?</h2>
-					<p id="messageText">Pop the bright bubbles before time runs out. Bigger bubbles are worth more!</p>
-					<button id="startButton" type="button">Start game</button>
-				</section>
-			</div>
-		</div>
-		<p class="hint">Click or tap bubbles to pop them. Keep an eye out for the golden bonus bubbles!</p>
-	</main>
-	<script>
-		(() => {
-			const canvas = document.getElementById('board');
-			const ctx = canvas.getContext('2d');
-			const scoreEl = document.getElementById('score');
-			const timeEl = document.getElementById('time');
-			const bestEl = document.getElementById('best');
-			const overlay = document.getElementById('overlay');
-			const titleEl = document.getElementById('messageTitle');
-			const textEl = document.getElementById('messageText');
-			const startButton = document.getElementById('startButton');
-			const colors = ['#ff8294', '#61c9d2', '#a88ce8', '#ffb65f', '#69c890'];
-			let width = 0, height = 0, bubbles = [], particles = [];
-			let score = 0, timeLeft = 45, running = false, lastSpawn = 0, lastFrame = 0, timerId;
-			let best = Number(localStorage.getItem('bubbleBloomBest') || 0);
-			bestEl.textContent = best;
-
-			function resize() {
-				const rect = canvas.getBoundingClientRect();
-				const dpr = Math.min(window.devicePixelRatio || 1, 2);
-				width = rect.width; height = rect.height;
-				canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
-				ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-				draw();
-			}
-			function spawnBubble() {
-				const radius = 19 + Math.random() * 22;
-				bubbles.push({ x: radius + Math.random() * Math.max(1, width - radius * 2), y: height + radius,
-					r: radius, speed: 34 + Math.random() * 48, drift: (Math.random() - .5) * 24,
-					color: Math.random() < .09 ? '#ffd34f' : colors[Math.floor(Math.random() * colors.length)],
-					bonus: false, phase: Math.random() * 6.28 });
-				bubbles[bubbles.length - 1].bonus = bubbles[bubbles.length - 1].color === '#ffd34f';
-			}
-			function drawBubble(b) {
-				const glow = b.bonus ? '#fff1a8' : b.color;
-				ctx.save();
-				ctx.shadowColor = glow; ctx.shadowBlur = b.bonus ? 20 : 8;
-				const gradient = ctx.createRadialGradient(b.x - b.r * .35, b.y - b.r * .4, 2, b.x, b.y, b.r);
-				gradient.addColorStop(0, '#ffffff'); gradient.addColorStop(.2, b.color); gradient.addColorStop(1, b.color);
-				ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-				ctx.shadowBlur = 0; ctx.strokeStyle = '#ffffffa8'; ctx.lineWidth = 2; ctx.stroke();
-				ctx.fillStyle = '#ffffffb8'; ctx.beginPath(); ctx.ellipse(b.x - b.r * .32, b.y - b.r * .35, b.r * .18, b.r * .1, -.6, 0, Math.PI * 2); ctx.fill();
-				if (b.bonus) { ctx.fillStyle = '#fff9d8'; ctx.font = `bold ${Math.max(14, b.r)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', b.x, b.y + 1); }
-				ctx.restore();
-			}
-			function draw() {
-				if (!width || !height) return;
-				ctx.clearRect(0, 0, width, height);
-				const sky = ctx.createLinearGradient(0, 0, 0, height);
-				sky.addColorStop(0, '#e9fff0'); sky.addColorStop(1, '#b8ead4');
-				ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
-				ctx.fillStyle = '#a2dfbc';
-				for (let i = 0; i < 7; i++) {
-					const x = (i * width / 5.5) - 25;
-					ctx.beginPath(); ctx.ellipse(x, height + 24, 60, 42 + (i % 3) * 8, 0, 0, Math.PI * 2); ctx.fill();
-				}
-				bubbles.forEach(drawBubble);
-				particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life / .55); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
-				ctx.globalAlpha = 1;
-			}
-			function frame(now) {
-				if (!running) return;
-				const dt = Math.min((now - (lastFrame || now)) / 1000, .04); lastFrame = now;
-				if (now - lastSpawn > 520) { spawnBubble(); lastSpawn = now; }
-				bubbles.forEach(b => { b.y -= b.speed * dt; b.x += Math.sin(now / 700 + b.phase) * b.drift * dt; });
-				bubbles = bubbles.filter(b => b.y + b.r > -10);
-				particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; p.life -= dt; });
-				particles = particles.filter(p => p.life > 0);
-				draw(); requestAnimationFrame(frame);
-			}
-			function finish() {
-				running = false; clearInterval(timerId);
-				if (score > best) { best = score; localStorage.setItem('bubbleBloomBest', best); bestEl.textContent = best; }
-				titleEl.textContent = 'Garden complete!';
-				textEl.textContent = `You popped ${score} points worth of bubbles. Want to try again?`;
-				startButton.textContent = 'Play again'; overlay.hidden = false;
-			}
-			function start() {
-				score = 0; timeLeft = 45; bubbles = []; particles = []; lastSpawn = 0; lastFrame = 0;
-				scoreEl.textContent = score; timeEl.textContent = timeLeft; overlay.hidden = true; running = true;
-				clearInterval(timerId); timerId = setInterval(() => { timeLeft--; timeEl.textContent = timeLeft; if (timeLeft <= 0) finish(); }, 1000);
-				requestAnimationFrame(frame);
-			}
-			function pop(event) {
-				if (!running) return;
-				const rect = canvas.getBoundingClientRect();
-				const x = event.clientX - rect.left, y = event.clientY - rect.top;
-				for (let i = bubbles.length - 1; i >= 0; i--) {
-					const b = bubbles[i];
-					if (Math.hypot(x - b.x, y - b.y) <= b.r) {
-						bubbles.splice(i, 1);
-						const points = b.bonus ? 50 : Math.max(5, Math.round(30 - b.r / 2));
-						score += points; scoreEl.textContent = score;
-						for (let n = 0; n < 9; n++) particles.push({ x: b.x, y: b.y, r: 2 + Math.random() * 4,
-							vx: (Math.random() - .5) * 150, vy: (Math.random() - .7) * 150, life: .35 + Math.random() * .2, color: b.color });
-						draw(); break;
-					}
-				}
-			}
-			startButton.addEventListener('click', start);
-			canvas.addEventListener('pointerdown', pop);
-			window.addEventListener('resize', resize);
-			resize();
-		})();
-	</script>
+<body class="game-page">
+  <main class="game-shell">
+    <header class="game-hud">
+      <a class="btn small" href="intro.html">Main menu</a>
+      <div class="hud-stats" aria-label="Game statistics">
+        <span id="heroLabel">Clover</span>
+        <span>Score <strong id="score">0</strong></span>
+        <span>Lives <strong id="lives">3</strong></span>
+        <span>Spirits <strong id="spiritCount">0/4</strong></span>
+      </div>
+    </header>
+    <div class="board-wrap">
+      <canvas id="game" width="840" height="600" aria-label="Maze game. Move with arrow keys or WASD."></canvas>
+      <section class="game-overlay" id="gameOverlay" hidden aria-live="polite">
+        <div class="overlay-card">
+          <p class="eyebrow">Iggle Pop</p>
+          <h1 id="resultTitle">The maze is complete!</h1>
+          <p id="resultText"></p>
+          <div class="menu-buttons horizontal">
+            <a class="btn" href="intro.html">Main menu</a>
+            <button class="btn primary" id="playAgain" type="button">Play again</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p class="game-hint">Move: <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · Bring each spirit to its matching shrine · Avoid the Bramble Bot!</p>
+  </main>
+  <script src="game.js"></script>
 </body>
 </html>

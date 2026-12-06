@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6cc24a">
+  <title>Iggle Pop — Mossy's Maze</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="menu-page">
+  <main class="menu-shell">
+    <section class="menu-screen active" id="mainMenu" aria-labelledby="gameTitle">
+      <p class="eyebrow">A little adventure awaits</p>
+      <h1 class="title" id="gameTitle">Iggle <span>Pop</span></h1>
+      <div class="hero-preview" aria-hidden="true">
+        <img id="heroPreview" src="assets/hero/clover.png" alt="">
+      </div>
+      <p class="hero-caption" id="heroCaption">Your hero: Clover</p>
+      <div class="menu-buttons">
+        <a class="btn primary" href="index.html">Start to play</a>
+        <button class="btn" type="button" data-screen="heroMenu">Choose hero</button>
+        <button class="btn" type="button" data-screen="settingsMenu">Settings</button>
+      </div>
+      <p class="menu-help">Guide Mossy through the maze, gather the spirits, and find their shrines.</p>
+    </section>
+
+    <section class="menu-screen" id="heroMenu" aria-labelledby="heroTitle" hidden>
+      <p class="eyebrow">Pick your adventurer</p>
+      <h2 class="subtitle" id="heroTitle">Choose your hero</h2>
+      <div class="hero-grid" id="heroGrid"></div>
+      <div class="menu-buttons horizontal">
+        <button class="btn" type="button" data-screen="mainMenu">Back</button>
+        <button class="btn primary" type="button" id="confirmHero">Choose hero</button>
+      </div>
+    </section>
+
+    <section class="menu-screen" id="settingsMenu" aria-labelledby="settingsTitle" hidden>
+      <p class="eyebrow">Make it your own</p>
+      <h2 class="subtitle" id="settingsTitle">Settings</h2>
+      <div class="settings-card">
+        <label class="setting-row" for="difficulty">
+          <span><strong>Difficulty</strong><small>Changes how quickly the Bramble Bot patrols</small></span>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="normal">Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+        <label class="setting-row" for="world">
+          <span><strong>World</strong><small>Choose the maze terrain and rock platforms</small></span>
+          <select id="world">
+            <option value="grass">Grass Grove</option>
+            <option value="ice">Ice Cavern</option>
+            <option value="volcano">Volcano Ridge</option>
+          </select>
+        </label>
+        <label class="setting-row" for="sound">
+          <span><strong>Sound effects</strong><small>Play little sounds for game events</small></span>
+          <input id="sound" type="checkbox">
+        </label>
+        <div class="setting-row controls-row">
+          <span><strong>Controls</strong><small>Move with the arrow keys or WASD</small></span>
+          <span class="key-hint" aria-hidden="true">↑ ↓ ← →</span>
+        </div>
+      </div>
+      <div class="menu-buttons horizontal">
+        <button class="btn" type="button" data-screen="mainMenu">Back</button>
+        <button class="btn primary" type="button" id="saveSettings">Save settings</button>
+      </div>
+    </section>
+  </main>
+  <script src="intro.js"></script>
+</body>
+</html>
