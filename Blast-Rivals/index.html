@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Blast Rivals: Arena Mayhem</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main id="shell">
+
+    <header>
+      <b>BLAST RIVALS</b>
+      <span>ARCADE ARENA / ORIGINAL BROWSER PROTOTYPE</span>
+    </header>
+
+    <div id="stage">
+
+      <canvas id="game" width="960" height="540" aria-label="Blast Rivals arena">
+      </canvas>
+
+      <button id="pauseBtn" hidden>
+        Ⅱ Pause
+      </button>
+
+      <!-- MAIN MENU -->
+
+      <section class="screen" id="menu">
+
+        <div class="panel">
+
+          <div class="eyebrow">
+            THE ULTIMATE KNOCKOUT
+          </div>
+
+          <h1>
+            BLAST
+            <em>RIVALS</em>
+          </h1>
+
+          <p>
+            Jump, blast and bounce your rivals off
+            floating arenas. Last fighter standing wins.
+          </p>
+
+          <button class="primary wide" id="play">
+            Quick Battle
+          </button>
+
+          <button class="wide" id="custom">
+            Custom Match
+          </button>
+
+          <button class="wide" id="help">
+            How to Play
+          </button>
+
+          <button class="wide" id="settings">
+            Settings
+          </button>
+
+          <div class="small">
+            Local play · No downloads or accounts required
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- CHARACTER AND MATCH CONFIGURATION -->
+
+      <section class="screen" id="setup" hidden>
+
+        <div class="panel">
+
+          <div class="eyebrow">
+            MATCH CONFIGURATION
+          </div>
+
+          <h2>Choose your fighter</h2>
+
+          <div class="roster" id="roster"></div>
+
+          <div class="fields">
+
+            <label>
+              Game mode
+
+              <select id="mode">
+                <option value="solo">Solo vs AI</option>
+                <option value="duo">
+                  2 players (local)
+                </option>
+              </select>
+
+            </label>
+
+            <label>
+              Arena
+
+              <select id="arena">
+                <option value="0">Sky Factory</option>
+                <option value="1">Frost Summit</option>
+                <option value="2">Neon Reactor</option>
+              </select>
+
+            </label>
+
+            <label>
+              AI difficulty
+
+              <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="normal" selected>
+                  Normal
+                </option>
+                <option value="hard">Hard</option>
+              </select>
+
+            </label>
+
+            <label>
+              AI opponents
+
+              <select id="bots">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">
+                  3 (max 4 fighters)
+                </option>
+                <option value="0">
+                  None (local only)
+                </option>
+              </select>
+
+            </label>
+
+            <label>
+              Lives per fighter
+
+              <select id="lives">
+                <option>2</option>
+                <option selected>3</option>
+                <option>5</option>
+              </select>
+
+            </label>
+
+            <label>
+              Time limit
+
+              <select id="limit">
+                <option value="0">Unlimited</option>
+                <option value="90">90 seconds</option>
+                <option value="180" selected>
+                  3 minutes
+                </option>
+              </select>
+
+            </label>
+
+          </div>
+
+          <div class="actions">
+
+            <button data-back>Back</button>
+
+            <button class="primary" id="start">
+              Start Battle
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- HOW TO PLAY -->
+
+      <section class="screen" id="instructions" hidden>
+
+        <div class="panel">
+
+          <h2>How to play</h2>
+
+          <p>
+            Knock opponents off the arena.
+            You lose one life when you fall.
+            Jump again in mid-air to recover.
+            Hits raise your impact meter,
+            increasing knockback.
+            Collect floating crates for blaster
+            upgrades, shields or speed.
+            Last fighter with lives wins.
+            When time runs out, the fighter with
+            the most remaining lives wins.
+            Equal remaining lives result in a draw.
+          </p>
+
+          <div class="controls">
+
+            <b>Player 1:</b>
+
+            <kbd>A</kbd>
+            <kbd>D</kbd> Move ·
+            <kbd>W</kbd> Jump ·
+            <kbd>F</kbd> Blast ·
+            <kbd>G</kbd> Pulse
+
+            <br>
+
+            <b>Player 2:</b>
+
+            <kbd>←</kbd>
+            <kbd>→</kbd> Move ·
+            <kbd>↑</kbd> Jump ·
+            <kbd>K</kbd> Blast ·
+            <kbd>L</kbd> Pulse
+
+            <br>
+
+            <kbd>Esc</kbd> Pause
+
+            · Hold fire to repeat
+            · Double jump to recover
+
+          </div>
+
+          <div class="actions">
+
+            <button class="primary" data-back>
+              Back
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- SETTINGS -->
+
+      <section class="screen" id="options" hidden>
+
+        <div class="panel">
+
+          <h2>Settings</h2>
+
+          <label class="settingsrow">
+            Sound effects
+            <input type="checkbox" id="sound" checked>
+          </label>
+
+          <label class="settingsrow">
+            Volume
+
+            <input type="range" id="volume" min="0" max="100" value="45">
+          </label>
+
+          <label class="settingsrow">
+            Screen shake
+            <input type="checkbox" id="shake" checked>
+          </label>
+
+          <label class="settingsrow">
+            Reduced motion (fewer particles)
+            <input type="checkbox" id="reduced">
+          </label>
+
+          <label class="settingsrow">
+            Show controls below game
+            <input type="checkbox" id="showHints" checked>
+          </label>
+
+          <p class="small">
+            Settings are stored on this browser
+            when local storage is available.
+          </p>
+
+          <div class="actions">
+
+            <button class="primary" id="saveSettings">
+              Done
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- PAUSE MENU -->
+
+      <section class="screen" id="paused" hidden>
+
+        <div class="panel" style="max-width: 360px">
+
+          <h2>Battle paused</h2>
+
+          <button class="primary wide" id="resume">
+            Resume
+          </button>
+
+          <button class="wide" id="restart">
+            Restart Match
+          </button>
+
+          <button class="wide" id="pauseOptions">
+            Settings
+          </button>
+
+          <button class="wide" data-back>
+            Main Menu
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- MATCH RESULTS -->
+
+      <section class="screen" id="results" hidden>
+
+        <div class="panel">
+
+          <div class="eyebrow">
+            MATCH COMPLETE
+          </div>
+
+          <h2 id="resultTitle">Victory!</h2>
+
+          <p id="resultSub"></p>
+
+          <div id="resultRows"></div>
+
+          <div class="actions">
+
+            <button data-back>
+              Main Menu
+            </button>
+
+            <button id="rematch" class="primary">
+              Play Again
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- KEYBOARD CONTROLS -->
+
+    <div class="hint" id="hints">
+
+      <span>
+        P1:
+        <kbd>A</kbd>
+        <kbd>D</kbd> Move ·
+        <kbd>W</kbd> Jump ·
+        <kbd>F</kbd> Fire ·
+        <kbd>G</kbd> Pulse
+      </span>
+
+      <span>
+        P2:
+        <kbd>←</kbd>
+        <kbd>→</kbd> ·
+        <kbd>↑</kbd> ·
+        <kbd>K</kbd> ·
+        <kbd>L</kbd>
+      </span>
+
+      <span>
+        <kbd>Esc</kbd> Pause
+      </span>
+
+    </div>
+
+    <!-- MOBILE TOUCH CONTROLS -->
+
+    <div class="touch" id="touch">
+
+      <div>
+
+        <button data-key="KeyA">◀</button>
+
+        <button data-key="KeyD">▶</button>
+
+      </div>
+
+      <div>
+
+        <button data-key="KeyW">Jump</button>
+
+        <button data-key="KeyF">Fire</button>
+
+        <button data-key="KeyG">Pulse</button>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="games.js?v=20261211-2"></script>
+
+</body>
+
+</html>

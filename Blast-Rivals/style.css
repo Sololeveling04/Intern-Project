@@ -1,0 +1,404 @@
+/* ========================================
+   1. GENERAL STYLING
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0b1020;
+  color: #f3f6ff;
+  font-family: system-ui, Segoe UI, sans-serif;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+#shell {
+  width: min(1150px, 100%);
+  padding: 16px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+header b {
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: #9ce9ff;
+}
+
+header span {
+  font-size: 12px;
+  color: #aab8d3;
+}
+
+#stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #172746;
+  border: 1px solid #394e70;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 75px #0008;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ========================================
+   2. GAME SCREENS
+======================================== */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(105deg,
+      #080f21ee,
+      #101e36cc);
+  padding: 20px;
+  overflow: auto;
+}
+
+.screen[hidden] {
+  display: none !important;
+}
+
+.panel {
+  width: min(680px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 24px;
+  border-radius: 22px;
+  background: #111d33ee;
+  border: 1px solid #ffffff26;
+  box-shadow: 0 20px 50px #0005;
+}
+
+#menu .panel {
+  width: min(440px, 100%);
+  margin-right: auto;
+  margin-left: 5%;
+}
+
+#menu {
+  background: linear-gradient(90deg,
+      #080f21e8 0%,
+      #080f21aa 40%,
+      #080f2100 100%);
+}
+
+h1 {
+  font-size: clamp(32px, 5vw, 64px);
+  line-height: 0.98;
+  margin: 8px 0 14px;
+  letter-spacing: -2px;
+  font-weight: 950;
+  text-shadow: 0 4px #0008;
+}
+
+h1 em {
+  display: block;
+  color: #66e2ff;
+  font-style: normal;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 27px;
+}
+
+p {
+  color: #b7c6df;
+  margin: 8px 0 16px;
+  line-height: 1.5;
+}
+
+.eyebrow {
+  font-size: 11px;
+  color: #77e6ff;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* ========================================
+   3. BUTTONS AND INPUTS
+======================================== */
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #536a90;
+  border-radius: 11px;
+  background: #273a58;
+  color: white;
+  font-weight: 750;
+  padding: 11px 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.18);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #75eaff;
+}
+
+button.primary {
+  background: #74e4ff;
+  color: #10203a;
+  border-color: #a1eeff;
+}
+
+button.wide {
+  width: 100%;
+  margin: 4px 0;
+}
+
+button.secondary {
+  background: #253650;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: #b9c8e0;
+  font-weight: 700;
+}
+
+select,
+input[type="text"] {
+  width: 100%;
+  background: #0b1528;
+  color: white;
+  border: 1px solid #465b80;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: #74e4ff;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+/* ========================================
+   4. CHARACTER SELECTION
+======================================== */
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.choice {
+  padding: 8px;
+  text-align: center;
+  font-size: 12px;
+  border: 2px solid #354a6b;
+  background: #1a2c48;
+}
+
+.choice.active {
+  border-color: #7de6ff;
+  background: #284465;
+}
+
+.choice canvas {
+  height: 74px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.small {
+  font-size: 12px;
+  color: #aabbd4;
+}
+
+.hint {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 2px;
+  color: #aabbd4;
+  font-size: 12px;
+}
+
+kbd {
+  background: #27344e;
+  border: 1px solid #4d6083;
+  border-radius: 5px;
+  padding: 1px 5px;
+  color: white;
+}
+
+.controls {
+  line-height: 1.9;
+}
+
+.pill {
+  border-radius: 40px;
+  background: #ffffff14;
+  padding: 5px 10px;
+  color: #bceeff;
+  font-size: 12px;
+}
+
+/* ========================================
+   5. RESULTS AND SETTINGS
+======================================== */
+
+#resultRows {
+  display: grid;
+  gap: 6px;
+}
+
+#resultRows div {
+  display: flex;
+  justify-content: space-between;
+  background: #ffffff0d;
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+
+.settingsrow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.settingsrow input[type="range"] {
+  width: 50%;
+}
+
+#pauseBtn {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  padding: 5px 10px;
+  font-size: 12px;
+  z-index: 2;
+}
+
+#pauseBtn[hidden] {
+  display: none;
+}
+
+.touch {
+  display: none;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.touch button {
+  touch-action: none;
+  user-select: none;
+  padding: 12px 16px;
+}
+
+@media (pointer: coarse) {
+  .touch {
+    display: flex;
+  }
+}
+
+@media (max-width: 650px) {
+  #shell {
+    padding: 5px;
+  }
+
+  .screen {
+    padding: 6px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .fields {
+    gap: 7px;
+  }
+
+  .choice canvas {
+    height: 42px;
+  }
+
+  button {
+    padding: 7px 9px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  .hint {
+    font-size: 10px;
+  }
+
+  #menu .panel {
+    margin-left: 0;
+    max-width: 65%;
+  }
+
+  #menu p {
+    display: none;
+  }
+
+  .roster {
+    margin: 5px 0;
+  }
+
+  .choice {
+    padding: 3px;
+  }
+
+  header {
+    margin: 3px 0;
+  }
+}
+
