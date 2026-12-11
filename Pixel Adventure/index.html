@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12233b">
+  <title>Pixel Adventure — Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="adventure">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Pixel Adventure home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>PIXEL <strong>ADVENTURE</strong><small>SPRITE WORLD DEMO</small></span>
+      </a>
+      <div class="scene-controls" aria-label="Scene navigation">
+        <div class="scene-title">
+          <span class="scene-label" id="sceneLabel">Green Hills</span>
+          <small id="sceneProgress">LEVEL 01 / 50</small>
+        </div>
+        <button class="scene-button" id="previousScene" type="button" aria-label="Previous scene">
+          <img src="assests/Menu/Buttons/Previous.png" alt="">
+        </button>
+        <button class="scene-button" id="nextScene" type="button" aria-label="Next scene">
+          <img src="assests/Menu/Buttons/Next.png" alt="">
+        </button>
+        <span class="control-divider" aria-hidden="true"></span>
+        <button class="scene-button utility-button" id="restartGame" type="button" aria-label="Restart scene" title="Restart scene">
+          <img src="assests/Menu/Buttons/Restart.png" alt="">
+        </button>
+        <button class="scene-button utility-button" id="openLevels" type="button" aria-label="Choose level" title="Choose level">
+          <img src="assests/Menu/Buttons/Levels.png" alt="">
+        </button>
+        <button class="scene-button utility-button" id="toggleAudio" type="button" aria-label="Mute sounds" title="Mute sounds">
+          <img src="assests/Menu/Buttons/Volume.png" alt="">
+        </button>
+        <button class="scene-button utility-button" id="pauseGame" type="button" aria-label="Pause game" title="Pause game" disabled>
+          <img src="assests/Menu/Buttons/Settings.png" alt="">
+        </button>
+      </div>
+    </header>
+
+    <section class="game-panel" aria-label="Pixel Adventure demo">
+      <div class="game-meta">
+        <div>
+          <p class="eyebrow" id="levelEyebrow">LEVEL 01 <span>·</span> 50 WORLDS</p>
+          <h1 id="levelTitle">Green Hills</h1>
+          <p class="level-subtitle"><span id="difficultyBadge">EASY</span><span id="livesLabel">♥ 6</span><span id="scoreLabel">SCORE 0000</span></p>
+        </div>
+        <div class="collectible" aria-live="polite">
+          <span class="fruit-icon" aria-hidden="true">✦</span>
+          <span><strong id="fruitCount">0 / 5</strong><small>FRUIT</small></span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game" width="960" height="540" tabindex="0"
+          aria-label="Platform adventure. Move with the left and right arrows, jump with up, and jump again in midair."></canvas>
+        <div class="loading" id="gameMessage" role="status">Loading your adventure…</div>
+        <section class="game-menu" id="gameMenu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+          <div class="menu-card">
+            <p class="menu-eyebrow" id="menuEyebrow">YOUR ADVENTURE STARTS HERE</p>
+            <h2 id="menuTitle">Choose your hero</h2>
+            <p class="menu-copy" id="menuCopy">Pick a pixel pal, then jump into a world full of fruit and surprises.</p>
+            <div class="difficulty-picker" id="difficultyPicker" aria-label="Choose difficulty">
+              <button type="button" class="difficulty-option selected" data-difficulty="easy">
+                <strong>Easy</strong><span>Roomy jumps · 6 hearts</span>
+              </button>
+              <button type="button" class="difficulty-option" data-difficulty="medium">
+                <strong>Medium</strong><span>More traps · 4 hearts</span>
+              </button>
+              <button type="button" class="difficulty-option" data-difficulty="hard">
+                <strong>Hard</strong><span>Precision · 2 hearts</span>
+              </button>
+            </div>
+            <div class="character-picker" id="characterPicker">
+              <button class="picker-arrow" id="previousHero" type="button" aria-label="Previous hero">
+                <img src="assests/Menu/Buttons/Previous.png" alt="">
+              </button>
+              <div class="avatar-frame">
+                <canvas id="avatarPreview" width="96" height="96" aria-label="Selected hero preview"></canvas>
+              </div>
+              <div class="hero-details">
+                <strong id="heroName">Virtual Guy</strong>
+                <span id="heroPosition">HERO 1 / 4</span>
+              </div>
+              <button class="picker-arrow" id="nextHero" type="button" aria-label="Next hero">
+                <img src="assests/Menu/Buttons/Next.png" alt="">
+              </button>
+            </div>
+            <section class="level-grid-wrap" id="levelGridWrap" hidden aria-label="Choose a level">
+              <div class="level-grid-heading">
+                <strong>Choose your level</strong>
+                <span>50 stages to master</span>
+              </div>
+              <div class="level-grid" id="levelGrid"></div>
+            </section>
+            <section class="asset-guide" id="assetGuide" hidden>
+              <div class="guide-heading">
+                <strong>Pixel field guide</strong>
+                <button type="button" id="guideToggle">Show thank-you card</button>
+              </div>
+              <img id="guideImage" src="assests/20 Enemies.png" alt="The asset pack's illustrated enemy collection">
+              <p>Meet the curious creatures and characters from your sprite collection.</p>
+              <button type="button" class="guide-close" id="guideClose">Back to adventure menu</button>
+            </section>
+            <div class="menu-actions">
+              <button class="menu-primary" id="menuPrimary" type="button">
+                <img src="assests/Menu/Buttons/Play.png" alt="">
+                <span>Start adventure</span>
+              </button>
+              <button class="menu-secondary" id="menuSecondary" type="button" hidden>
+                <img src="assests/Menu/Buttons/Levels.png" alt="">
+                <span>Choose a level</span>
+              </button>
+              <button class="menu-tertiary" id="menuTertiary" type="button" hidden>Choose a level</button>
+            </div>
+            <button type="button" class="guide-open" id="guideOpen">
+              <img src="assests/Menu/Buttons/Achievements.png" alt="">
+              <span>Open the sprite field guide</span>
+            </button>
+            <p class="menu-tip" id="menuTip"><kbd>←</kbd><kbd>→</kbd> move <span>·</span> <kbd>↑</kbd> jump <span>·</span> jump again in midair</p>
+          </div>
+        </section>
+        <div class="scene-toast" id="sceneToast" aria-live="polite"></div>
+      </div>
+      <footer class="game-footer">
+        <p><kbd>←</kbd><kbd>→</kbd> Move <span class="footer-divider">/</span> <kbd>↑</kbd> Jump <span class="footer-divider">/</span> <kbd>Esc</kbd> Pause</p>
+        <div class="footer-right">
+          <p class="animation-note"><span class="live-dot"></span> Pixel animation <strong>20 FPS</strong></p>
+          <div class="mobile-controls" aria-label="Touch controls">
+            <button type="button" data-key="ArrowLeft" aria-label="Move left">←</button>
+            <button type="button" data-key="ArrowRight" aria-label="Move right">→</button>
+            <button type="button" data-key="ArrowUp" aria-label="Jump">↑</button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <p class="page-note">Explore 50 stages across 7 themed worlds, all built from your sprite pack. Choose a challenge, collect fruit, and reach the finish.</p>
+  </main>
+</body>
+</html>

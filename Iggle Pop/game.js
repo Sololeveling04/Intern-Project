@@ -2,6 +2,7 @@
   const COLS = 21;
   const ROWS = 15;
   const TILE = 40;
+  const PLAYER_MOVE_DURATION = 135;
   const START = { x: 11, y: 7 };
   const HEROES = {
     clover: { name: "Clover", emoji: "🍀", image: "assets/hero/clover.png" },
@@ -39,6 +40,12 @@
   let moveTimer = 0;
   let botTimer = 0;
   let previousFrame = 0;
+  let playerMotion = {
+    from: { ...START },
+    to: { ...START },
+    elapsed: PLAYER_MOVE_DURATION,
+    facingX: 1
+  };
   let audioContext;
   const assets = {
     floor: loadImage(world.floor),
@@ -110,6 +117,12 @@
     buildMaze();
     renderTerrain();
     player = { ...START };
+    playerMotion = {
+      from: { ...player },
+      to: { ...player },
+      elapsed: PLAYER_MOVE_DURATION,
+      facingX: 1
+    };
     spirits = SPIRIT_STARTS.map(spirit => ({
       ...spirit,
       x: spirit.start.x,
@@ -197,7 +210,14 @@
 
     const next = { x: player.x + direction.x, y: player.y + direction.y };
     if (next.x < 0 || next.x >= COLS || next.y < 0 || next.y >= ROWS || maze[next.y][next.x] !== 0) return;
+    const previousPosition = { ...player };
     player = next;
+    playerMotion = {
+      from: previousPosition,
+      to: { ...next },
+      elapsed: 0,
+      facingX: direction.x === 0 ? playerMotion.facingX : direction.x
+    };
     trail.push({ ...player });
     if (trail.length > 100) trail.shift();
 
@@ -263,6 +283,12 @@
       return;
     }
     player = { ...START };
+    playerMotion = {
+      from: { ...player },
+      to: { ...player },
+      elapsed: PLAYER_MOVE_DURATION,
+      facingX: playerMotion.facingX
+    };
     trail = [{ ...player }];
     for (const spirit of spirits) {
       if (spirit.delivered) continue;
@@ -316,11 +342,37 @@
       if (!spirit.delivered) drawSpirit(spirit);
     }
     drawEmoji(bot, "🤖", 30);
+    drawHero(performance.now());
+  }
+
+  function drawHero(now) {
+    const progress = Math.min(playerMotion.elapsed / PLAYER_MOVE_DURATION, 1);
+    const moving = progress < 1;
+    const x = playerMotion.from.x + (playerMotion.to.x - playerMotion.from.x) * progress;
+    const y = playerMotion.from.y + (playerMotion.to.y - playerMotion.from.y) * progress;
+    const step = moving ? Math.sin(progress * Math.PI * 2) : 0;
+    const bob = moving ? step * 1.5 : Math.sin(now / 350) * 0.7;
+    const squash = moving ? step * 0.025 : 0;
+    const centerX = x * TILE + TILE / 2;
+    const centerY = y * TILE + TILE / 2;
+
+    ctx.fillStyle = "rgba(23, 54, 75, 0.2)";
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY + 15, 11 - Math.abs(bob), 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(centerX, centerY - bob);
+    ctx.scale((playerMotion.facingX < 0 ? -1 : 1) * (1 + squash), 1 - squash);
     if (imageReady(assets.hero)) {
-      ctx.drawImage(assets.hero, player.x * TILE + 1, player.y * TILE + 1, TILE - 2, TILE - 2);
+      ctx.drawImage(assets.hero, -19, -19, TILE - 2, TILE - 2);
     } else {
-      drawEmoji(player, hero.emoji, 32);
+      ctx.font = '32px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(hero.emoji, 0, 1);
     }
+    ctx.restore();
   }
 
   function drawShrine(spirit) {
@@ -381,9 +433,10 @@
     if (!running) return;
     const elapsed = Math.min((now - (previousFrame || now)) / 1000, 0.05);
     previousFrame = now;
+    playerMotion.elapsed = Math.min(playerMotion.elapsed + elapsed * 1000, PLAYER_MOVE_DURATION);
     moveTimer += elapsed * 1000;
     botTimer += elapsed * 1000;
-    if (moveTimer >= 135) {
+    if (moveTimer >= PLAYER_MOVE_DURATION) {
       move();
       moveTimer = 0;
     }
